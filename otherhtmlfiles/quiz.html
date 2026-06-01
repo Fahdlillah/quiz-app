@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz / CBT App</title>
+  <!-- <link rel="stylesheet" href="../othercssfiles/chat.css  " /> -->
+</head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background: linear-gradient(135deg,#4f46e5,#7c3aed,#9333ea);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+}
+
+section{
+    width:100%;
+    max-width:900px;
+}
+
+.container{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,0.2);
+    border-radius:25px;
+    padding:35px;
+    color:white;
+    box-shadow:0 20px 40px rgba(0,0,0,.2);
+    animation:fadeIn .5s ease;
+}
+
+.nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    padding:18px 25px;
+    border-radius:20px;
+    color:white;
+}
+
+.nav h1{
+    font-size:1.3rem;
+    font-weight:600;
+}
+
+#userInfo{
+    font-size:.9rem;
+    margin-top:5px;
+    opacity:.8;
+}
+
+.btn,
+#startBtn,
+#nextBtn,
+#restartBtn,
+#signOutBtn{
+    border:none;
+    cursor:pointer;
+    transition:.3s;
+}
+
+#signOutBtn{
+    background:#ef4444;
+    color:white;
+    padding:10px 20px;
+    border-radius:12px;
+    font-weight:600;
+}
+
+#signOutBtn:hover{
+    transform:translateY(-2px);
+    background:#dc2626;
+}
+
+.start-screen,
+.quiz-screen,
+.result-screen{
+    display:none;
+    flex-direction:column;
+    gap:25px;
+}
+
+.active{
+    display:flex;
+}
+
+.start-screen h1{
+    text-align:center;
+    font-size:3rem;
+    margin-bottom:10px;
+}
+
+.difficulty{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.difficulty label{
+    font-weight:500;
+}
+
+select{
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    outline:none;
+    font-size:1rem;
+    background:white;
+}
+
+#startBtn,
+#restartBtn{
+    padding:15px;
+    border-radius:15px;
+    background:white;
+    color:#6d28d9;
+    font-weight:600;
+    font-size:1rem;
+}
+
+#startBtn:hover,
+#restartBtn:hover{
+    transform:translateY(-3px);
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.top div{
+    background:rgba(255,255,255,.15);
+    padding:12px 18px;
+    border-radius:12px;
+    font-weight:600;
+}
+
+.question{
+    background:rgba(255,255,255,.15);
+    padding:25px;
+    border-radius:20px;
+    font-size:1.2rem;
+    font-weight:500;
+    line-height:1.6;
+}
+
+.options{
+    display:grid;
+    gap:15px;
+}
+
+.option-btn{
+    padding:18px;
+    border:none;
+    border-radius:15px;
+    background:rgba(255,255,255,.15);
+    color:white;
+    text-align:left;
+    cursor:pointer;
+    transition:.3s;
+    font-size:1rem;
+}
+
+.option-btn:hover{
+    background:rgba(255,255,255,.25);
+    transform:translateX(5px);
+}
+
+.option-btn.correct{
+    background:#22c55e;
+}
+
+.option-btn.wrong{
+    background:#ef4444;
+}
+
+#nextBtn{
+    padding:15px;
+    border-radius:15px;
+    background:white;
+    color:#6d28d9;
+    font-weight:600;
+    align-self:flex-end;
+}
+
+#nextBtn:hover{
+    transform:translateY(-3px);
+}
+
+.result-screen{
+    text-align:center;
+}
+
+.result-screen h2{
+    font-size:2rem;
+}
+
+.score-text{
+    font-size:1.5rem;
+    font-weight:700;
+}
+
+.high-score{
+    background:rgba(255,255,255,.15);
+    padding:15px;
+    border-radius:15px;
+    font-size:1.1rem;
+}
+
+#historyContainer{
+    position:fixed;
+    top:20px;
+    right:20px;
+}
+
+.badge{
+    background:#fbbf24;
+    color:#000;
+    padding:6px 12px;
+    border-radius:20px;
+    font-weight:600;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@media(max-width:768px){
+
+    body{
+        padding:15px;
+    }
+
+    .container{
+        padding:20px;
+    }
+
+    .nav{
+        flex-direction:column;
+        gap:15px;
+        text-align:center;
+    }
+
+    .start-screen h1{
+        font-size:2rem;
+    }
+
+    .top{
+        flex-direction:column;
+        gap:10px;
+    }
+
+    #nextBtn{
+        width:100%;
+    }
+}
+</style>
+
+<body>
+
+  <div id="historyContainer">
+
+  </div>
+<section>
+  <div class="nav">
+    <h1>
+      Welcome Back
+      <div id="userInfo">
+
+    </div>
+    </h1>
+    
+     <button id="signOutBtn" class="btn">Logout</button>
+  </div>
+ 
+
+  <div class="container">
+
+    <div class="start-screen active">
+      <h1>Quiz App</h1>
+
+      <div class="difficulty">
+        <label>Select Difficulty</label>
+
+        <select id="difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+
+      <button id="startBtn">Start Quiz</button>
+    </div>
+
+    <div class="quiz-screen">
+
+      <div class="top">
+        <div>Score: <span id="score">0</span></div>
+        <div>Time: <span id="timer">15</span>s</div>
+      </div>
+
+      <div class="question" id="question"></div>
+
+      <div class="options" id="options"></div>
+
+      <button id="nextBtn">Next Question</button>
+
+    </div>
+
+    <div class="result-screen">
+
+      <h2>Quiz Completed</h2>
+
+      <div class="score-text" id="finalScore"></div>
+
+      <div class="high-score">
+        High Score: <span id="highScore"></span>
+      </div>
+
+      <button id="restartBtn">Restart Quiz</button>
+
+    </div>
+    
+
+  </div>
+
+</section>
+  
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+    import { getFirestore, collection, query, where, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhd20i9dTytpMC-o1gx1gGjf4lXslLb3Q",
+      authDomain: "quiz-app-19bb8.firebaseapp.com",
+      projectId: "quiz-app-19bb8",
+      storageBucket: "quiz-app-19bb8.firebasestorage.app",
+      messagingSenderId: "788997832662",
+      appId: "1:788997832662:web:0a027675fee923f1b26e77"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const quizHistoryRef = collection(db, "quizHistory");
+    const auth = getAuth();
+
+
+    const uid = localStorage.getItem("currentUserId");
+
+
+    // async function getHistory() {
+    //   try {
+    //     const userDocSnapShot = await addDoc(quizHistoryRef, {
+    //       uid: uid,
+    //       score: score,
+    //       totalQuestions: questions.length,
+    //       date: new Date().toLocaleDateString()
+    //     });
+    //   } catch (error) {
+    //     console.log(error.message);
+
+    //   }
+    // <p style="color: blue; font-family: Arial, sans-serif;">${user.email}</p>
+
+    // }
+
+    async function loadUser() {
+      const q = query(
+        collection(db, "users"),
+        where("uid", "==", uid)
+      );
+
+      const querySnapshot = await getDocs(q);
+
+      querySnapshot.forEach((doc) => {
+        const user = doc.data();
+
+        document.getElementById("userInfo").innerHTML = `
+            <h2 style="color: red; font-family: Arial, sans-serif; font-size: 34px;">${user.fullName}</h2>
+            
+            <p style="color: green; font-family: Arial, sans-serif;">ID: ${user.uid}</p>
+        `;
+      });
+    }
+
+    async function showHistory() {
+      const historyContainer =
+        document.getElementById("historyContainer");
+
+      const q = query(
+        collection(db, "quizHistory"),
+        where("uid", "==", uid)
+      );
+
+      const snapshot = await getDocs(q);
+
+      snapshot.forEach((doc) => {
+
+        const history = doc.data();
+
+        historyContainer.innerHTML += `
+        <div class="history-card">
+            <h3>${history.difficulty}</h3>
+            <p>Score: ${history.score}</p>
+            <p>Date: ${history.date}</p>
+        </div>
+    `;
+      });
+    }
+    const signOutBtn = document.getElementById("signOutBtn");
+    signOutBtn.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        alert("User signed out successfully");
+        window.location.href = "../index.html";
+      } catch (error) {
+        console.log(error.message);
+      }
+    });
+    loadUser();
+    showHistory();
+
+  </script>
+
+  <script src="../otherjsfiles/quiz.js"></script>
+
+
+</body>
+
+</html>

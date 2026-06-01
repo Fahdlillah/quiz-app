@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0f172a;
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .timer,
+        .score {
+            background: #e2e8f0;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .question {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #cbd5e1;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 16px;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: #94a3b8;
+            color: white;
+        }
+
+        .correct {
+            background: green !important;
+            color: white;
+        }
+
+        .wrong {
+            background: crimson !important;
+            color: white;
+        }
+
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #38bdf8;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0284c7;
+        }
+
+        .result-box {
+            text-align: center;
+            display: none;
+        }
+
+        .result-box h2 {
+            margin-bottom: 15px;
+            color: #0f172a;
+        }
+
+        .hide {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        
+
+        <div id="quizBox">
+            <h1>CBT Quiz App</h1>
+
+            <div class="top-section">
+                <div class="timer">Time: <span id="timer">15</span>s</div>
+                <div class="score">Score: <span id="score">0</span></div>
+            </div>
+
+            <div class="question" id="question">
+                <select id="difficulty">
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+</select>
+
+            <button onclick="startQuiz()">Start Quiz</button>   
+                Question goes here
+            </div>
+
+            <div class="options" id="options"></div>
+
+            <div class="controls">
+                <button id="nextBtn">Next Question</button>
+                <button id="restartBtn" class="hide">Restart Quiz</button>
+            </div>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <h2>Quiz Completed 🎉</h2>
+            <p>Your Final Score:</p>
+            <h1 id="finalScore"></h1>
+            <button onclick="restartQuiz()">Restart Quiz</button>
+        </div>
+
+    </div>
+
+    <script>
+        const allQuestions = {
+
+    easy: [
+        {
+            question: "What does HTML stand for?",
+            options: [
+                "Hyper Text Markup Language",
+                "Home Tool Markup Language",
+                "Hyperlinks and Text Markup Language",
+                "High Text Machine Language"
+            ],
+            answer: "Hyper Text Markup Language"
+        },
+
+        {
+            question: "Which language styles web pages?",
+            options: ["CSS", "Python", "C++", "Java"],
+            answer: "CSS"
+        }
+    ],
+
+    medium: [
+        {
+            question: "Which keyword declares a variable in JavaScript?",
+            options: ["var", "define", "letvar", "string"],
+            answer: "var"
+        },
+
+        {
+            question: "Which company developed JavaScript?",
+            options: ["Google", "Microsoft", "Netscape", "Apple"],
+            answer: "Netscape"
+        }
+    ],
+
+    hard: [
+        {
+            question: "Which method converts JSON to JavaScript object?",
+            options: [
+                "JSON.parse()",
+                "JSON.stringify()",
+                "JSON.convert()",
+                "JSON.object()"
+            ],
+            answer: "JSON.parse()"
+        },
+
+        {
+            question: "Which symbol is used for strict equality?",
+            options: ["==", "===", "!=", "="],
+            answer: "==="
+        }
+    ]
+};
+
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+
+let totalTime = 60;
+let timer;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const timerEl = document.getElementById("timer");
+const scoreEl = document.getElementById("score");
+const difficultySelect = document.getElementById("difficulty");
+
+function startQuiz() {
+
+    const difficulty = difficultySelect.value;
+
+    questions = [...allQuestions[difficulty]];
+
+    randomizeQuestions();
+
+    currentQuestion = 0;
+    score = 0;
+
+    scoreEl.innerText = score;
+
+    startGlobalTimer();
+
+    loadQuestion();
+}
+
+function randomizeQuestions() {
+
+    questions.sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion() {
+
+    if (currentQuestion >= questions.length) {
+        showResult();
+        return;
+    }
+
+    const currentQuiz = questions[currentQuestion];
+
+    questionEl.innerText = currentQuiz.question;
+
+    optionsEl.innerHTML = "";
+
+    currentQuiz.options.forEach(option => {
+
+        const button = document.createElement("button");
+
+        button.innerText = option;
+
+        button.classList.add("option-btn");
+
+        button.addEventListener("click", () => {
+
+            checkAnswer(option);
+        });
+
+        optionsEl.appendChild(button);
+    });
+}
+
+function checkAnswer(selectedOption) {
+
+    const correctAnswer = questions[currentQuestion].answer;
+
+    if (selectedOption === correctAnswer) {
+        score++;
+        scoreEl.innerText = score;
+    }
+
+    currentQuestion++;
+
+    loadQuestion();
+}
+
+function startGlobalTimer() {
+
+    clearInterval(timer);
+
+    totalTime = 70;
+
+    timerEl.innerText = totalTime;
+
+    timer = setInterval(() => {
+
+        totalTime--;
+
+        timerEl.innerText = totalTime;
+
+        if (totalTime <= 0) {
+
+            clearInterval(timer);
+
+            showResult();
+        }
+
+    }, 1000);
+}
+
+function showResult() {
+
+    clearInterval(timer);
+
+    questionEl.innerText = "Quiz Finished 🎉";
+
+    optionsEl.innerHTML = `
+        <h2>Your Score: ${score}/${questions.length}</h2>
+        <h3>High Score: ${getHighScore()}</h3>
+    `;
+
+    saveHighScore();
+
+}
+
+function saveHighScore() {
+
+    let highScore = localStorage.getItem("highScore") || 0;
+
+    if (score > highScore) {
+
+        localStorage.setItem("highScore", score);
+    }
+}
+
+function getHighScore() {
+
+    return localStorage.getItem("highScore") || 0;
+}
+
+        // const questions = [
+        //     {
+        //         question: "What does HTML stand for?",
+        //         options: [
+        //             "Hyper Text Markup Language",
+        //             "High Transfer Machine Language",
+        //             "Home Tool Markup Language",
+        //             "Hyperlinks Text Mark Language"
+        //         ],
+        //         answer: "Hyper Text Markup Language"
+        //     },
+        //     {
+        //         question: "Which language is used for styling web pages?",
+        //         options: [
+        //             "Python",
+        //             "CSS",
+        //             "C++",
+        //             "Java"
+        //         ],
+        //         answer: "CSS"
+        //     },
+        //     {
+        //         question: "Which keyword declares a variable in JavaScript?",
+        //         options: [
+        //             "var",
+        //             "int",
+        //             "string",
+        //             "define"
+        //         ],
+        //         answer: "var"
+        //     },
+        //     {
+        //         question: "Which company created JavaScript?",
+        //         options: [
+        //             "Google",
+        //             "Netscape",
+        //             "Apple",
+        //             "Microsoft"
+        //         ],
+        //         answer: "Netscape"
+        //     },
+        //     {
+        //         question: "What does CSS stand for?",
+        //         options: [
+        //             "Creative Style Sheets",
+        //             "Cascading Style Sheets",
+        //             "Computer Style Sheets",
+        //             "Colorful Style Sheets"
+        //         ],
+        //         answer: "Cascading Style Sheets"
+        //     }
+        // ];
+
+        // let currentQuestion = 0;
+        // let score = 0;
+        // let timer;
+        // let timeLeft = 15;
+
+        // const questionEl = document.getElementById("question");
+        // const optionsEl = document.getElementById("options");
+        // const timerEl = document.getElementById("timer");
+        // const scoreEl = document.getElementById("score");
+        // const nextBtn = document.getElementById("nextBtn");
+        // const resultBox = document.getElementById("resultBox");
+        // const quizBox = document.getElementById("quizBox");
+        // const finalScore = document.getElementById("finalScore");
+
+        // function loadQuestion() {
+
+        //     clearInterval(timer);
+        //     startTimer();
+
+        //     const currentQuiz = questions[currentQuestion];
+
+        //     questionEl.innerText = currentQuiz.question;
+        //     optionsEl.innerHTML = "";
+
+        //     currentQuiz.options.forEach(option => {
+        //         const button = document.createElement("button");
+        //         button.innerText = option;
+        //         button.classList.add("option-btn");
+
+        //         button.addEventListener("click", () => selectAnswer(button, currentQuiz.answer));
+
+        //         optionsEl.appendChild(button);
+        //     });
+        // }
+
+        // function selectAnswer(button, correctAnswer) {
+
+        //     clearInterval(timer);
+
+        //     const allButtons = document.querySelectorAll(".option-btn");
+
+        //     allButtons.forEach(btn => {
+        //         btn.disabled = true;
+
+        //         if (btn.innerText === correctAnswer) {
+        //             btn.classList.add("correct");
+        //         }
+        //     });
+
+        //     if (button.innerText === correctAnswer) {
+        //         score++;
+        //         scoreEl.innerText = score;
+        //     } else {
+        //         button.classList.add("wrong");
+        //     }
+        // }
+
+        // function startTimer() {
+
+        //     timeLeft = 15;
+        //     timerEl.innerText = timeLeft;
+
+        //     timer = setInterval(() => {
+        //         timeLeft--;
+        //         timerEl.innerText = timeLeft;
+
+        //         if (timeLeft <= 0) {
+        //             clearInterval(timer);
+        //             autoNextQuestion();
+        //         }
+        //     }, 1000);
+        // }
+
+        // function autoNextQuestion() {
+        //     currentQuestion++;
+
+        //     if (currentQuestion < questions.length) {
+        //         loadQuestion();
+        //     } else {
+        //         showResult();
+        //     }
+        // }
+
+        // nextBtn.addEventListener("click", () => {
+
+        //     currentQuestion++;
+
+        //     if (currentQuestion < questions.length) {
+        //         loadQuestion();
+        //     } else {
+        //         showResult();
+        //     }
+        // });
+
+        // function showResult() {
+        //     quizBox.style.display = "none";
+        //     resultBox.style.display = "block";
+
+        //     finalScore.innerText = `${score} / ${questions.length}`;
+
+        //     localStorage.setItem("highScore", score);
+        // }
+
+        // function restartQuiz() {
+        //     currentQuestion = 0;
+        //     score = 0;
+        //     scoreEl.innerText = score;
+
+        //     resultBox.style.display = "none";
+        //     quizBox.style.display = "block";
+
+        //     loadQuestion();
+        // }
+
+        // loadQuestion();
+
+    </script>
+
+</body>
+</html>

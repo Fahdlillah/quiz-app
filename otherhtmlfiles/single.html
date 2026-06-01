@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<style>
+    .card {
+        width: 300px;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        background-color: #9b7777;
+        margin-bottom: 20px;
+    }
+</style>
+<body>
+    <div id="display">
+
+    </div>
+
+</body>
+<script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyDhd20i9dTytpMC-o1gx1gGjf4lXslLb3Q",
+        authDomain: "quiz-app-19bb8.firebaseapp.com",
+        projectId: "quiz-app-19bb8",
+        storageBucket: "quiz-app-19bb8.firebasestorage.app",
+        messagingSenderId: "788997832662",
+        appId: "1:788997832662:web:0a027675fee923f1b26e77"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const urlParams = new URLSearchParams(window.location.search.substring(1));
+    const userId = urlParams.get("id");
+    let docRef;
+    if (!userId) {
+        alert('No id found')
+    } else {
+        docRef = doc(db, "users", userId);
+        console.log(docRef);
+        
+    }
+    async function getSingleBlog() {
+        try {
+            const docSnapShot = await getDoc(docRef);
+
+            if (docSnapShot.exists()){
+                const data = docSnapShot.data();
+
+                const blog = {id :docSnapShot.id, ...data};
+
+                displaySingleBlog(blog);
+            }
+        } catch (error) {
+            console.log(error);
+            
+            
+        }        
+    }
+
+    function displaySingleBlog(params){
+        let display = document.getElementById("display");
+        display.innerHTML +=`
+        <div class="card">
+            <h2>${params.fullName}</h2>
+            <p>${params.email}</p>
+        </div>`
+    }
+    getSingleBlog();
+</script>
+
+</html>
